@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Be My Valentine ❤️</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Floating Hearts */
+      .heart {
+        position: fixed;
+        bottom: -20px;
+        font-size: 20px;
+        animation: floatUp 6s linear infinite;
+        opacity: 0.7;
+      }
+      @keyframes floatUp {
+        to {
+          transform: translateY(-110vh);
+          opacity: 0;
+        }
+      }
+
+      .container {
+        text-align: center;
+        background: white;
+        padding: 30px 25px;
+        border-radius: 25px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 480px;
+        position: relative;
+      }
+
+      h1 {
+        color: #ff4b5c;
+        font-size: clamp(1.6rem, 4vw, 2.3rem);
+      }
+
+      .buttons {
+        position: relative;
+        padding-top: 50px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        height: 150px;
+        padding-bottom: 100px;
+      }
+
+      button {
+        padding: 6px 16px;
+        font-size: 16px;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        transition:
+          transform 0.3s ease,
+          left 0.3s ease,
+          top 0.3s ease;
+      }
+
+      /* YES button fixed */
+      #yesBtn {
+        background-color: #ff4b5c;
+        color: white;
+        position: relative;
+        z-index: 2; /* always on top */
+        transform: scale(1); /* initial scale */
+        height: 40px;
+      }
+
+      /* NO button */
+      #noBtn {
+        background-color: #888;
+        color: white;
+        position: relative;
+        transform: scale(1); /* initial scale */
+        height: 40px;
+      }
+
+      /* Fireworks */
+      .firework {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      .yes-page {
+        display: none;
+        text-align: center;
+        color: white;
+      }
+
+      .yes-page h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        animation: pop 1s ease-in-out infinite alternate;
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 25px 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container" id="mainPage">
+      <h1>Will you be my Valentine? 💖</h1>
+      <div class="buttons" id="buttonArea">
+        <button id="yesBtn">Yes 😍</button>
+        <button id="noBtn">No 😢</button>
+      </div>
+    </div>
+
+    <div class="yes-page" id="yesPage">
+      <h1>YAAAY!!! 💕🥰</h1>
+      <p>
+        Ala naka man akarapat!<br />
+        Tara na! <br />
+        You just made my day! ❤️
+        <br /><br />
+        From: Neil Jansen
+      </p>
+    </div>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const mainPage = document.getElementById("mainPage");
+      const yesPage = document.getElementById("yesPage");
+      const buttonArea = document.getElementById("buttonArea");
+
+      let activated = false;
+      let yesScale = 1; // initial scale
+      let yesIncrement = 0.05; // how much YES grows each hover
+      let noShrink = 0.9; // NO shrinks to 90%
+
+      /* Floating Hearts */
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 15 + "px";
+        heart.style.animationDuration = Math.random() * 3 + 4 + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+      }, 500);
+
+      /* NO hover */
+      noBtn.addEventListener("mouseenter", () => {
+        const yesRect = yesBtn.getBoundingClientRect();
+        const parentRect = buttonArea.getBoundingClientRect();
+
+        // On first hover, make NO absolute so it can move freely
+        if (!activated) {
+          activated = true;
+          const rect = noBtn.getBoundingClientRect();
+          noBtn.style.position = "absolute";
+          noBtn.style.left = rect.left - parentRect.left + "px";
+          noBtn.style.top = rect.top - parentRect.top + "px";
+        }
+
+        // YES grows slightly
+        yesScale += yesIncrement;
+        yesBtn.style.transform = `scale(${yesScale})`;
+
+        // NO shrinks subtly
+        noBtn.style.transform = `scale(${noShrink})`;
+
+        // Move NO randomly inside container without overlapping YES
+        const containerWidth = buttonArea.offsetWidth - noBtn.offsetWidth;
+        const containerHeight = buttonArea.offsetHeight - noBtn.offsetHeight;
+
+        let newX,
+          newY,
+          attempts = 0;
+        do {
+          newX = Math.random() * containerWidth;
+          newY = Math.random() * containerHeight;
+          attempts++;
+        } while (
+          newX + noBtn.offsetWidth > yesRect.left - parentRect.left &&
+          newX < yesRect.right - parentRect.left &&
+          newY + noBtn.offsetHeight > yesRect.top - parentRect.top &&
+          newY < yesRect.bottom - parentRect.top &&
+          attempts < 100
+        );
+
+        noBtn.style.left = newX + "px";
+        noBtn.style.top = newY + "px";
+      });
+
+      /* Fireworks */
+      function launchFireworks() {
+        for (let i = 0; i < 150; i++) {
+          const firework = document.createElement("div");
+          firework.classList.add("firework");
+          firework.style.backgroundColor = `hsl(${Math.random() * 360},100%,50%)`;
+
+          const x = window.innerWidth / 2;
+          const y = window.innerHeight / 2;
+
+          firework.style.left = x + "px";
+          firework.style.top = y + "px";
+
+          document.body.appendChild(firework);
+
+          const angle = Math.random() * 2 * Math.PI;
+          const distance = Math.random() * 300;
+
+          const xMove = Math.cos(angle) * distance;
+          const yMove = Math.sin(angle) * distance;
+
+          firework.animate(
+            [
+              { transform: "translate(0,0)", opacity: 1 },
+              { transform: `translate(${xMove}px, ${yMove}px)`, opacity: 0 },
+            ],
+            {
+              duration: 1500,
+              easing: "ease-out",
+            },
+          );
+
+          setTimeout(() => firework.remove(), 1500);
+        }
+      }
+
+      /* YES click */
+      yesBtn.addEventListener("click", () => {
+        mainPage.style.display = "none";
+        document.body.style.background = "black";
+        yesPage.style.display = "block";
+        launchFireworks();
+      });
+    </script>
+  </body>
+</html>
